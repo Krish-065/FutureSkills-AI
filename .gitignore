@@ -4,3 +4,9 @@ venv/
 __pycache__/
 .ipynb_checkpoints/
 dist/
+
+# Presentation
+FutureSkills_AI_Presentation.pptx
+FutureSkills_AI_Evaluation_Presentation.pptx
+generate_ppt.py
+presentation_assets/
