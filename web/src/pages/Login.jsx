@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 
 function Login() {
@@ -13,18 +13,24 @@ function Login() {
   useEffect(() => {
     if (localStorage.getItem("token")) {
       navigate("/dashboard");
+      return;
     }
+
+    // Pre-warm API Gateway and Python service in the background while user enters credentials
+    API.get("/health").catch(() => {});
   }, [navigate]);
 
-  const handleLogin = async () => {
+  const handleLogin = async (e) => {
+    if (e) e.preventDefault();
     setError("");
-    if (!email.trim() || !password.trim()) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password.trim()) {
       setError("Please enter both email and password.");
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!emailRegex.test(trimmedEmail)) {
       setError("Please enter a valid email address.");
       return;
     }
@@ -33,7 +39,7 @@ function Login() {
       setLoading(true);
 
       const res = await API.post("/auth/login", {
-        email,
+        email: trimmedEmail,
         password,
       });
 
@@ -53,7 +59,6 @@ function Login() {
   return (
     <div className="auth-container">
       <div className="auth-card">
-
         <h1>AI Job Market Intelligence</h1>
 
         <p>
@@ -63,37 +68,31 @@ function Login() {
 
         {error && <div className="error-message">{error}</div>}
 
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) =>
-            setEmail(e.target.value)
-          }
-        />
+        <form onSubmit={handleLogin}>
+          <input
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) =>
+              setEmail(e.target.value)
+            }
+          />
 
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) =>
-            setPassword(e.target.value)
-          }
-        />
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) =>
+              setPassword(e.target.value)
+            }
+          />
 
-        <button onClick={handleLogin}>
-          {loading
-            ? "Logging in..."
-            : "Login"}
-        </button>
-
-        <div className="auth-link">
-          New user?{" "}
-          <Link to="/signup">
-            Create Account
-          </Link>
-        </div>
-
+          <button type="submit" disabled={loading}>
+            {loading
+              ? "Logging in..."
+              : "Login"}
+          </button>
+        </form>
       </div>
     </div>
   );

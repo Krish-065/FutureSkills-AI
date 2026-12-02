@@ -1,36 +1,46 @@
+import { lazy, Suspense } from "react";
 import {
   BrowserRouter,
   Routes,
-  Route
+  Route,
+  Navigate
 } from "react-router-dom";
 
 import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import Dashboard from "./pages/Dashboard";
+
+const Dashboard = lazy(() => import("./pages/Dashboard"));
 
 function App() {
 
   return (
     <BrowserRouter>
 
-      <Routes>
+      <Suspense
+        fallback={
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>
+            <h2>Loading...</h2>
+          </div>
+        }
+      >
+        <Routes>
 
-        <Route
-          path="/"
-          element={<Login />}
-        />
+          <Route
+            path="/"
+            element={<Login />}
+          />
 
-        <Route
-          path="/signup"
-          element={<Signup />}
-        />
+          <Route
+            path="/dashboard"
+            element={<Dashboard />}
+          />
 
-        <Route
-          path="/dashboard"
-          element={<Dashboard />}
-        />
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
 
-      </Routes>
+        </Routes>
+      </Suspense>
 
     </BrowserRouter>
   );

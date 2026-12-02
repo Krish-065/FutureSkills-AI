@@ -6,6 +6,22 @@ import KPI from "../components/KPI";
 import TrendChart from "../components/TrendChart";
 import SkillChart from "../components/SkillChart";
 
+async function fetchDashboardPayload() {
+  const [summaryRes, skillsRes, forecastRes, jobsRes] = await Promise.all([
+    API.get("/stats/summary"),
+    API.get("/stats/top"),
+    API.get("/stats/forecast?metric=jobs&horizon=14"),
+    API.get("/stats/jobs"),
+  ]);
+
+  return {
+    summary: summaryRes.data.data,
+    skills: skillsRes.data.data,
+    forecastData: forecastRes.data.data,
+    jobs: jobsRes.data.data,
+  };
+}
+
 function Dashboard() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -30,32 +46,51 @@ function Dashboard() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
 
+  const applyDashboardPayload = (payload) => {
+    setError("");
+    setSummary(payload.summary);
+    setSkills(payload.skills);
+    setForecastData(payload.forecastData);
+    setJobs(payload.jobs);
+  };
+
+  const loadData = () => {
+    setError("");
+    fetchDashboardPayload()
+      .then(applyDashboardPayload)
+      .catch((err) => {
+        console.error(err);
+        setError("Failed to fetch dashboard statistics. Please verify the backend services are running and try again.");
+      });
+  };
+
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) {
       navigate("/");
-    } else {
-      loadData();
+      return;
     }
+
+    let cancelled = false;
+    fetchDashboardPayload()
+      .then((payload) => {
+        if (cancelled) return;
+        setError("");
+        setSummary(payload.summary);
+        setSkills(payload.skills);
+        setForecastData(payload.forecastData);
+        setJobs(payload.jobs);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error(err);
+        setError("Failed to fetch dashboard statistics. Please verify the backend services are running and try again.");
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [navigate]);
-
-  const loadData = async () => {
-    try {
-      setError("");
-      const summaryRes = await API.get("/stats/summary");
-      const skillsRes = await API.get("/stats/top");
-      const forecastRes = await API.get("/stats/forecast?metric=jobs&horizon=14");
-      const jobsRes = await API.get("/stats/jobs");
-
-      setSummary(summaryRes.data.data);
-      setSkills(skillsRes.data.data);
-      setForecastData(forecastRes.data.data);
-      setJobs(jobsRes.data.data);
-    } catch (err) {
-      console.error(err);
-      setError("Failed to fetch dashboard statistics. Please verify the backend services are running and try again.");
-    }
-  };
 
   const logout = () => {
     localStorage.removeItem("token");
