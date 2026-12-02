@@ -346,3 +346,100 @@ body {
   font-size: 13px;
   color: #64748b;
 }
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.chart-header h2 {
+  margin: 0 0 4px 0;
+}
+
+.chart-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.metric-toggle {
+  display: inline-flex;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+  gap: 4px;
+}
+
+.metric-btn {
+  border: none;
+  background: transparent;
+  color: #475569;
+  padding: 7px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.metric-btn:hover:not(:disabled) {
+  color: #1e293b;
+}
+
+.metric-btn.active {
+  background: #ffffff;
+  color: #4f46e5;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+}
+
+.metric-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.reset-btn {
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: flex-start;
+  margin-top: 18px;
+  transition: all 0.2s ease;
+}
+
+.reset-btn:hover {
+  background: #e2e8f0;
+}
+
+.exp-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.exp-senior {
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.exp-mid {
+  background: #ecfeff;
+  color: #0e7490;
+}
+
+.exp-entry {
+  background: #ecfdf5;
+  color: #047857;
+}

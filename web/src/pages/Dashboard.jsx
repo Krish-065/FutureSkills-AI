@@ -36,6 +36,8 @@ function Dashboard() {
   const [skills, setSkills] = useState([]);
   const [jobs, setJobs] = useState([]);
   const [forecastData, setForecastData] = useState(null);
+  const [forecastMetric, setForecastMetric] = useState("jobs");
+  const [forecastLoading, setForecastLoading] = useState(false);
   const [error, setError] = useState("");
 
   // Sorting state for table
@@ -112,6 +114,25 @@ function Dashboard() {
     const order = sortField === field && sortOrder === "asc" ? "desc" : "asc";
     setSortField(field);
     setSortOrder(order);
+  };
+
+  const resetFilters = () => {
+    setSearchParams({});
+    setCurrentPage(1);
+  };
+
+  const handleMetricChange = async (metric) => {
+    if (metric === forecastMetric) return;
+    setForecastMetric(metric);
+    try {
+      setForecastLoading(true);
+      const res = await API.get(`/stats/forecast?metric=${metric}&horizon=14`);
+      setForecastData(res.data.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setForecastLoading(false);
+    }
   };
 
   if (error) {
@@ -276,17 +297,60 @@ function Dashboard() {
             ))}
           </select>
         </div>
+
+        {(filterSearch || filterCountry || filterExp) && (
+          <div className="filter-group" style={{ justifyContent: "flex-end" }}>
+            <button type="button" className="reset-btn" onClick={resetFilters}>
+              Reset Filters
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Chart Section */}
       <div className="chart-section">
-        <h2>Hiring Trend Analysis & Next 14-Month ML Forecast</h2>
-        <TrendChart data={combinedTrendData} />
+        <div className="chart-header">
+          <div>
+            <h2>Hiring Trend Analysis &amp; Next 14-Month ML Forecast</h2>
+            <p className="chart-subtitle">
+              Monthly time-series history compared against Linear Regression and Random Forest projections (with 95% CI)
+            </p>
+          </div>
+          <div className="metric-toggle" role="group" aria-label="Forecast metric">
+            {[
+              { id: "jobs", label: "Job Postings" },
+              { id: "salary", label: "Avg Salary" },
+              { id: "job_openings", label: "Job Openings" }
+            ].map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className={`metric-btn ${forecastMetric === opt.id ? "active" : ""}`}
+                onClick={() => handleMetricChange(opt.id)}
+                disabled={forecastLoading}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <TrendChart
+          data={combinedTrendData}
+          metric={forecastMetric}
+          forecastStartDate={historical[historical.length - 1]?.date}
+        />
       </div>
 
       <div className="chart-section">
-        <h2>Most Demanded Skills Distribution</h2>
-        <SkillChart data={skills} />
+        <div className="chart-header">
+          <div>
+            <h2>Most Demanded Skills Distribution</h2>
+            <p className="chart-subtitle">
+              Total job postings requiring each core AI/Data skill across {summary.total_jobs.toLocaleString()} listings
+            </p>
+          </div>
+        </div>
+        <SkillChart data={skills} totalJobs={summary.total_jobs} />
       </div>
 
       {/* Data Table Section */}
@@ -317,7 +381,11 @@ function Dashboard() {
                   <td><strong>{job.job_title}</strong></td>
                   <td>{job.company_industry}</td>
                   <td>{job.country}</td>
-                  <td>{job.experience_level}</td>
+                  <td>
+                    <span className={`exp-badge exp-${(job.experience_level || "").toLowerCase()}`}>
+                      {job.experience_level}
+                    </span>
+                  </td>
                   <td>${job.salary?.toLocaleString()}</td>
                   <td>{job.job_openings}</td>
                   <td>{job.posting_date}</td>
